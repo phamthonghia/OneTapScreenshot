@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">OneTap Screenshot</string>
+    <string name="accessibility_service_description">Cho phép OneTap Screenshot chụp ảnh toàn màn hình bằng một lần nhấn khi bạn kích hoạt.</string>
+    <string name="status_enabled">Quyền Trợ năng: Đã bật</string>
+    <string name="status_disabled">Quyền Trợ năng: Chưa bật</string>
+    <string name="guide_text">Lần đầu sử dụng: nhấn \"Mở cài đặt quyền\", bật OneTap Screenshot trong mục Trợ năng, sau đó quay lại nhấn nút chụp lớn bên dưới.</string>
+    <string name="btn_open_settings">Mở cài đặt quyền</string>
+    <string name="btn_capture_now">CHỤP NGAY</string>
+    <string name="toggle_floating">Hiện nút chụp nổi</string>
+    <string name="shortcut_hint">Phím tắt: dùng nút nổi trên mọi màn hình hoặc bấm CHỤP NGAY.</string>
+    <string name="err_no_permission">Chưa cấp quyền Trợ năng. Hãy bật trong Cài đặt trước.</string>
+    <string name="err_capture_failed">Android từ chối chụp màn hình (có thể do màn hình bảo mật hoặc hệ thống đang bận).</string>
+</resources>

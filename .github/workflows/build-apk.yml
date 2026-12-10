@@ -1,0 +1,37 @@
+name: Build OneTap Screenshot APK
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Grant execute permission to gradlew or generate wrapper
+        run: |
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.9
+          fi
+          chmod +x gradlew
+      - name: Assemble Debug APK
+        run: ./gradlew assembleDebug --stacktrace
+      - name: Verify APK exists
+        run: ls -lh app/build/outputs/apk/debug/
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneTapScreenshot-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
