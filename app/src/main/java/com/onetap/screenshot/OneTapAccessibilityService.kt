@@ -41,7 +41,9 @@ class OneTapAccessibilityService : AccessibilityService() {
 
         fun setFloatingPreference(context: Context, enabled: Boolean) {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit().putBoolean(KEY_FLOATING_ENABLED, enabled).apply()
+                .edit()
+                .putBoolean(KEY_FLOATING_ENABLED, enabled)
+                .apply()
             instance?.syncFloatingButton()
         }
 
@@ -66,7 +68,9 @@ class OneTapAccessibilityService : AccessibilityService() {
         return super.onStartCommand(intent, flags, startId)
     }
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // Không tự động chụp khi người dùng không thao tác
+    }
 
     override fun onInterrupt() {
         Log.w(TAG, "AccessibilityService interrupted")
@@ -94,8 +98,8 @@ class OneTapAccessibilityService : AccessibilityService() {
                 android.view.Display.DEFAULT_DISPLAY,
                 executor,
                 object : TakeScreenshotCallback {
-                    override fun onSuccess(screenshot: TakeScreenshotCallback.ScreenshotResult) {
-                        ScreenshotSaver.saveScreenshot(applicationContext, screenshot) { ok, info ->
+                    override fun onSuccess(screenshotResult: AccessibilityService.ScreenshotResult) {
+                        ScreenshotSaver.saveScreenshot(applicationContext, screenshotResult) { ok, info ->
                             Log.d(TAG, "Save result ok=$ok info=$info")
                         }
                     }
@@ -112,8 +116,13 @@ class OneTapAccessibilityService : AccessibilityService() {
 
     private fun syncFloatingButton() {
         mainHandler.post {
-            val shouldShow = getFloatingPreference(this) && Settings.canDrawOverlays(this)
-            if (shouldShow) showFloatingButton() else removeFloatingButton()
+            val shouldShow = getFloatingPreference(this) &&
+                Settings.canDrawOverlays(this)
+            if (shouldShow) {
+                showFloatingButton()
+            } else {
+                removeFloatingButton()
+            }
         }
     }
 
@@ -142,16 +151,25 @@ class OneTapAccessibilityService : AccessibilityService() {
         val view = LayoutInflater.from(this).inflate(R.layout.floating_trigger, null)
         val btn = view.findViewById<ImageButton>(R.id.btnFloatingShot)
 
-        var initialX = 0; var initialY = 0; var touchX = 0f; var touchY = 0f; var moved = false
+        var initialX = 0
+        var initialY = 0
+        var touchX = 0f
+        var touchY = 0f
+        var moved = false
 
         btn.setOnTouchListener { v, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    initialX = params.x; initialY = params.y; touchX = event.rawX; touchY = event.rawY; moved = false; true
+                    initialX = params.x
+                    initialY = params.y
+                    touchX = event.rawX
+                    touchY = event.rawY
+                    moved = false
+                    true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = (touchX - event.rawX).toInt()
-                    val dy = (event.rawY - touchY).toInt()
+                    val dy = (touchY - event.rawY).toInt()
                     if (kotlin.math.abs(dx) > 10 || kotlin.math.abs(dy) > 10) {
                         moved = true
                         params.x = initialX + dx
@@ -161,14 +179,18 @@ class OneTapAccessibilityService : AccessibilityService() {
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (!moved) v.performClick()
+                    if (!moved) {
+                        v.performClick()
+                    }
                     true
                 }
                 else -> false
             }
         }
 
-        btn.setOnClickListener { triggerScreenshot() }
+        btn.setOnClickListener {
+            triggerScreenshot()
+        }
 
         try {
             windowManager?.addView(view, params)

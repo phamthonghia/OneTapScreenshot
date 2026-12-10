@@ -22,7 +22,7 @@ object ScreenshotSaver {
     @RequiresApi(Build.VERSION_CODES.R)
     fun saveScreenshot(
         context: Context,
-        result: AccessibilityService.TakeScreenshotCallback.ScreenshotResult,
+        result: AccessibilityService.ScreenshotResult,
         onResult: (Boolean, String?) -> Unit
     ) {
         var hardwareBuffer: HardwareBuffer? = null
@@ -44,7 +44,10 @@ object ScreenshotSaver {
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
                 put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Screenshots")
+                put(
+                    MediaStore.Images.Media.RELATIVE_PATH,
+                    Environment.DIRECTORY_PICTURES + "/Screenshots"
+                )
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }
 
@@ -72,8 +75,15 @@ object ScreenshotSaver {
             onResult(false, e.message)
         } finally {
             bitmap?.recycle()
-            try { result.hardwareBuffer.close() } catch (e: Exception) { Log.w(TAG, "HardwareBuffer already closed", e) }
-            try { hardwareBuffer?.close() } catch (_: Exception) {}
+            try {
+                result.hardwareBuffer.close()
+            } catch (e: Exception) {
+                Log.w(TAG, "HardwareBuffer already closed", e)
+            }
+            try {
+                hardwareBuffer?.close()
+            } catch (_: Exception) {
+            }
         }
     }
 }
